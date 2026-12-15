@@ -287,6 +287,10 @@ SELECT * FROM TABLE(VALIDATE(raw_orders, JOB_ID => '_last'));
 **Exam traps**
 - Default unload produces **multiple** files, not one.
 - XML/Avro/ORC can't be unloaded (you can cast to XML strings with `TO_XML` inside CSV/JSON/Parquet).
+- **Checking whether a job succeeded:**
+  - **Load results:** `COPY_HISTORY`, `LOAD_HISTORY`, `VALIDATE`.
+  - **Unload results, or any other statement:** Query History, either the Snowsight page (Monitoring > Query History) or the `QUERY_HISTORY` view or function.
+  - **Before running:** `VALIDATION_MODE`, a dry run that can't report on a job that already ran.
 
 **SQL example**
 ```sql
