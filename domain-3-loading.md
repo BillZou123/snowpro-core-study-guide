@@ -76,7 +76,7 @@ CREATE FILE FORMAT my_csv
 
 ### 3.1 Data loading and unloading — Stages
 
-**Core idea**: A stage is a location that holds files for loading or unloading. **Internal** stages store files inside Snowflake; **external** stages point to your own S3, GCS, or Azure storage. Every user and every table gets a stage automatically; named stages are objects you create.
+**Core idea**: A stage is a location that holds files for loading or unloading. **Internal** stages store files inside Snowflake; **external** stages point to your own S3, GCS, or Azure storage. An external stage is just a pointer to a location in your own cloud storage; it is not the actual location that stores the files. Every user and every table gets a stage automatically; named stages are objects you create.
 
 **Key facts**
 
