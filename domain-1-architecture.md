@@ -759,7 +759,7 @@ GROUP BY sale_date;
 ### 1.5 Storage — View types (standard, materialized, secure)
 
 **Core idea:**
-- A **standard view** is just a saved query, computed each time it's used.
+- A **standard view** is a stored, named SQL query. It holds no data: Snowflake runs the query against the base tables each time you select from the view, so results always reflect the current data.
 - A **materialized view** stores precomputed results that Snowflake keeps current in the background, which is faster but costs storage and credits.
 - A **secure view** (either kind) hides its definition and blocks optimizations that could leak data. Use it for privacy and sharing.
 
