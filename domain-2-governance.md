@@ -400,7 +400,7 @@ ALTER TABLE sales ADD ROW ACCESS POLICY region_rap ON (region);
 
 **Exam traps**
 - Tagging alone works on Standard edition. Masking by tag needs Enterprise.
-- One policy per **data type** per tag, not one policy per tag.
+- ⚠️ **One policy per data type per tag, not one policy per tag.**
 
 **SQL example**
 ```sql
@@ -494,6 +494,8 @@ You can set up notifications for findings.
 
 **Exam traps**
 - Rotation (every 30 days, all editions) is not rekeying (keys older than 1 year, Enterprise+).
+  - **Key rotation** (automatic, all editions): every 30 days Snowflake starts encrypting new data with a new key. The old key is retired but still decrypts the old data.
+  - **Periodic rekeying** (Enterprise+, you turn it on): once a retired key is more than 1 year old, Snowflake re-encrypts that old data with a fresh key, so the old key isn't needed any more.
 - Tri-Secret Secure is **Business Critical**, not Enterprise.
 
 **Docs:** https://docs.snowflake.com/en/user-guide/security-encryption-manage · https://docs.snowflake.com/en/user-guide/security-encryption-tss · https://docs.snowflake.com/en/user-guide/intro-editions
@@ -524,7 +526,7 @@ When the condition returns rows, the action runs.
 - History: `INFORMATION_SCHEMA.ALERT_HISTORY()` table function and the `ACCOUNT_USAGE.ALERT_HISTORY` view.
 
 **Exam traps**
-- Forgetting to RESUME the alert. It won't run until you do.
+- ⚠️ **Forgetting to RESUME the alert. It won't run until you do.**
 - Alerts (your own SQL condition) are different from resource monitor notifications (credit thresholds) and budgets.
 
 **SQL example**
@@ -552,7 +554,7 @@ ALTER ALERT gov.alerts.big_load RESUME;
 - Email integrations (`TYPE = EMAIL`):
   - `ALLOWED_RECIPIENTS` holds up to **50** addresses.
   - Every recipient must be a **user in the account with a verified email**.
-  - If any recipient isn't on the allowed list, **no email is sent** to anyone.
+  - ⚠️ **If any recipient isn't on the allowed list, no email is sent to anyone.**
 - Default subject is "Snowflake Email Notification", max **256** characters. Email body: 1–128,000 characters.
 - Send functions:
   - `SYSTEM$SEND_EMAIL(integration, recipients, subject, body)`.
@@ -682,7 +684,7 @@ CREATE FAILOVER GROUP gov_fg
 - **Coverage:**
   - Warehouse credits **and** associated cloud services count toward the quota, *without* the 10% adjustment.
   - Resource monitors **can't suspend cloud services**.
-  - They **don't control serverless features** (Snowpipe, auto-clustering, MVs, serverless tasks) or AI services. Use **budgets** for those.
+  - ⚠️ **They don't control serverless features (Snowpipe, auto-clustering, MVs, serverless tasks) or AI services. Use budgets for those.**
 - Once suspended, warehouses stay suspended until one of these happens:
   - the next interval starts;
   - the quota or threshold is raised;
@@ -784,7 +786,7 @@ LIMIT 20;
 
 **Exam traps**
 - The 60 s minimum applies **on every resume**, not once per day.
-- Cloud services count toward resource monitor quotas without the 10% adjustment, but on the bill they get the adjustment.
+- ⚠️ **Cloud services count toward resource monitor quotas without the 10% adjustment, but on the bill they get the adjustment.**
 - A larger warehouse doesn't always make small queries faster. Larger is for complex queries; **multi-cluster** is for concurrency.
 
 **Docs:** https://docs.snowflake.com/en/user-guide/warehouses-overview · https://docs.snowflake.com/en/user-guide/cost-understanding-compute · https://docs.snowflake.com/en/user-guide/warehouses-multicluster
