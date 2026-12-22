@@ -549,9 +549,25 @@ LIMIT 10;
 **Exam traps:**
 - `COUNT(*)` counts all rows. `COUNT(col)` skips NULLs.
 - Approximate functions (HLL-based) trade a small error for speed and memory. Exam questions often call this "estimate distinct count on billions of rows".
+- **Data type synonyms:** Snowflake stores and displays the base type, whatever name you wrote in DDL. Snowsight, `DESC TABLE` and `SHOW COLUMNS` show the base type.
+
+  | You write | Stored / shown as |
+  |---|---|
+  | CHAR, CHARACTER, NCHAR, STRING, TEXT, NVARCHAR, VARCHAR2 | **VARCHAR** (e.g., `CHARACTER(25)` → `VARCHAR(25)`) |
+  | DECIMAL, NUMERIC | NUMBER |
+  | INT, INTEGER, BIGINT, SMALLINT, TINYINT, BYTEINT | NUMBER(38,0) (precision can't be set) |
+  | DOUBLE, DOUBLE PRECISION, REAL, FLOAT4, FLOAT8 | FLOAT (all 64-bit) |
+  | DATETIME | TIMESTAMP_NTZ |
+  | TIMESTAMP | Set by `TIMESTAMP_TYPE_MAPPING`; default **TIMESTAMP_NTZ** |
+
+  - `CHAR` with no length = `VARCHAR(1)`. `VARCHAR` with no length = 16,777,216 characters (max 128 MB).
+  - CHAR values are **not** space-padded.
+  - Declared VARCHAR length has no effect on storage or performance.
 
 **Docs:**
 - https://docs.snowflake.com/en/sql-reference/functions-aggregation
+- https://docs.snowflake.com/en/sql-reference/data-types-text
+- https://docs.snowflake.com/en/sql-reference/data-types-numeric
 
 ### 4.4 Data transformation: Semi-structured data (VARIANT, OBJECT, ARRAY)
 
@@ -588,6 +604,12 @@ LIMIT 10;
 - If no cast is applied, string comparisons and output show quotes. Always cast.
 - Without `OUTER => TRUE`, rows with empty arrays disappear.
 - VARIANT null is not SQL NULL. `IS NULL` is false for a JSON null.
+- **When to flatten into relational columns** (better pruning, less storage): Snowflake recommends it when the semi-structured data contains
+  - **dates and timestamps stored as strings** (especially non-ISO 8601),
+  - **numbers stored as strings**, or
+  - **arrays**.
+  - Why: JSON has no native date type, so these are stored as strings in a VARIANT, which is slower to query and larger than a typed column.
+- Snowflake extracts up to **200 elements per partition** of a VARIANT into hidden columns. Elements that contain a **JSON null** or **mixed data types** aren't extracted, so queries scan the whole JSON. Use `STRIP_NULL_VALUES = TRUE` at load if nulls just mean "missing".
 
 **SQL example:**
 ```sql
@@ -601,6 +623,7 @@ FROM orders AS o,
 **Docs:**
 - https://docs.snowflake.com/en/user-guide/querying-semistructured
 - https://docs.snowflake.com/en/sql-reference/data-types-semistructured
+- https://docs.snowflake.com/en/user-guide/semistructured-considerations
 - https://docs.snowflake.com/en/sql-reference/functions/flatten
 
 ### 4.4 Data transformation: Unstructured data (directory tables and file URLs)
