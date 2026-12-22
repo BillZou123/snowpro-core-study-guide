@@ -41,7 +41,7 @@
 - Stages and pipes replicate only through replication/failover groups, **not** plain database replication.
 - **Not replicated:** temporary tables, external tables, hybrid tables, event tables, temporary stages, **inbound shares**, and **databases created from shares** (imported databases).
 - Shares (outbound share objects and their grants) **are** replicated. Dynamic tables, streams, and tasks are also replicated.
-- By default, Snowflake blocks replication from Business Critical to a lower edition. `IGNORE EDITION CHECK` overrides this.
+- ⚠️ **By default, Snowflake blocks replication from Business Critical to a lower edition.** `IGNORE EDITION CHECK` overrides this.
 
 | | Replication group | Failover group |
 |---|---|---|
@@ -51,7 +51,7 @@
 
 **Exam traps**
 - "Replication requires Business Critical" is **wrong** for databases and shares. Only failover and account-object replication need Business Critical.
-- A database created from a share (an imported database) **cannot** be replicated. To share across regions, the **provider** replicates its own database.
+- ⚠️ **A database created from a share (an imported database) cannot be replicated. To share across regions, the provider replicates its own database.**
 - You can't promote a secondary failover group while a refresh is running.
 
 **SQL example**
@@ -241,7 +241,7 @@ UNDROP TABLE orders;
 
 ### 5.2 Data sharing capabilities — Provider, consumer, and reader accounts
 
-**Core idea**: The **provider** owns the data and creates the share. The **consumer** is a Snowflake account that imports the share. A **reader account** is a lightweight account that the provider creates for a consumer who **doesn't have Snowflake**. The provider pays for all of it.
+**Core idea**: The **provider** owns the data and creates the share. ⚠️ **The consumer is a Snowflake account that imports the share. A reader account is a lightweight account that the provider creates for a consumer who doesn't have Snowflake.** The provider pays for all of it.
 
 **Key facts**
 
@@ -256,7 +256,7 @@ UNDROP TABLE orders;
   - Created with `CREATE MANAGED ACCOUNT ... TYPE = READER` by ACCOUNTADMIN or a role with **CREATE ACCOUNT**.
   - Use the **same edition and region** as the provider.
   - Can consume data **only from the provider that created them**.
-  - **Can't** run INSERT, UPDATE, DELETE, MERGE, COPY INTO <table>, CREATE SHARE, or CREATE STAGE. Everything else is allowed, such as creating warehouses and querying.
+  - ⚠️ **Can't run INSERT, UPDATE, DELETE, MERGE, `COPY INTO <table>`, CREATE SHARE, or CREATE STAGE. Everything else is allowed, such as creating warehouses and querying.**
 - Each provider can create **75 reader accounts** by default. A dropped reader account counts toward this limit for 7 days.
 - Snowflake Support doesn't help reader-account users directly. The provider handles their support.
 - Snowflake recommends a **resource monitor** on reader accounts, because the provider pays their compute costs.
@@ -277,7 +277,7 @@ CREATE MANAGED ACCOUNT partner_reader
 
 ### 5.2 Data sharing capabilities — Secure Data Sharing and direct shares
 
-**Core idea**: A **share** is a named object that holds grants on database objects plus the list of consumer accounts. A **direct share** is sharing account-to-account without a listing. It works only **within the same region**.
+**Core idea**: A **share** is a named object that holds grants on database objects plus the list of consumer accounts. ⚠️ **A direct share is sharing account-to-account without a listing. It works only within the same region.**
 
 **Key facts**
 - **Shareable objects:**
@@ -287,7 +287,7 @@ CREATE MANAGED ACCOUNT partner_reader
 - "**By default, shares support only secure views.**" To share a regular view, the share needs `SECURE_OBJECTS_ONLY = FALSE`. Secure objects hide the view definition and stop data from leaking through the optimizer.
 - Don't use `CURRENT_USER`/`CURRENT_ROLE` in shared secure views, because they aren't meaningful in the consumer's account. Use `CURRENT_ACCOUNT()` for per-consumer filtering.
 - Creating a share requires ACCOUNTADMIN or the **CREATE SHARE** privilege. Importing a share requires ACCOUNTADMIN or **IMPORT SHARE** (plus CREATE DATABASE).
-- There's no limit on the number of shares or consumers per share. A consumer can create only **one database per share**.
+- There's no limit on the number of shares or consumers per share. ⚠️ **A consumer can create only one database per share.**
 - One share can include objects from **multiple databases in the same account**, through secure views that reference other databases.
 - Changes to shared tables appear **immediately**. New objects are **not** shared automatically until you grant them to the share.
 - **Consumer limits on imported databases:**
@@ -322,7 +322,7 @@ GRANT IMPORTED PRIVILEGES ON DATABASE sales_shared TO ROLE analyst;
 
 ### 5.2 Data sharing capabilities — Sharing and resharing
 
-**Core idea**: As a rule, consumers **can't reshare** data they received. Current docs allow one narrow exception: if resharing is enabled, a direct share can be reshared to accounts **inside the consumer's own organization**.
+**Core idea**: ⚠️ **As a rule, consumers can't reshare data they received.** Current docs allow one narrow exception: if resharing is enabled, a direct share can be reshared to accounts **inside the consumer's own organization**.
 
 **Key facts**
 - "You can't reshare a direct share with accounts outside your organization."
@@ -343,13 +343,13 @@ GRANT IMPORTED PRIVILEGES ON DATABASE sales_shared TO ROLE analyst;
 - "Collaborators can return aggregated results and insights, but can't directly query the raw data in the clean room."
 - The current roles are **Owner** (creates the collaboration), **Data Provider** (supplies data and policies), and **Analysis Runner** (runs templates). Older docs and exam material use "provider" and "consumer."
 - Clean rooms are built on the **Snowflake Native App Framework** and Secure Data Sharing. *(The current docs don't state this directly. Verify.)*
-- **Editions:** data providers need **Enterprise Edition**. Owners and analysis runners can use Standard. Activating results to another account needs Enterprise.
+- ⚠️ **Editions: data providers need Enterprise Edition. Owners and analysis runners can use Standard. Activating results to another account needs Enterprise.**
 - Two interfaces: the **Snowsight UI** (no code) and **developer APIs** (SQL/Python).
 - The **analysis runner pays** for the analysis compute.
 - Not available on **trial accounts**, in **government regions**, or in **VPS** deployments.
 
 **Exam traps**
-- A clean room is not "sharing a table with a consumer." The consumer **can't** run arbitrary `SELECT *` queries, only approved templates.
+- A clean room is not "sharing a table with a consumer." ⚠️ **The consumer can't run arbitrary `SELECT *` queries, only approved templates.**
 
 **Docs**: https://docs.snowflake.com/en/user-guide/cleanrooms/about · https://docs.snowflake.com/en/user-guide/cleanrooms/introduction
 
@@ -367,7 +367,7 @@ GRANT IMPORTED PRIVILEGES ON DATABASE sales_shared TO ROLE analyst;
   - You need a **full account**. **Trial and Partner Access accounts** aren't eligible, and neither are **reader accounts**.
   - **ORGADMIN** must accept the **Provider and Consumer Terms**.
   - You need an approved **provider profile**.
-- **Free private listings** need **no** provider profile. Paid listings and any Marketplace listing need an **approved** provider profile.
+- ⚠️ **Free private listings need no provider profile. Paid listings and any Marketplace listing need an approved provider profile.**
 - Paid listings require a billing address in a supported country and a payout setup through Stripe.
 - Consumers get data **instantly**, or by **request** for listings that need approval.
 
@@ -391,7 +391,7 @@ GRANT IMPORTED PRIVILEGES ON DATABASE sales_shared TO ROLE analyst;
 
 - **Limited trial:** the provider sets the trial period at **1 to 90 days**. Afterward, the consumer can request full access.
 - **Paid:** available only in certain regions. Pricing plans and offers support multiple SKUs and per-consumer terms.
-- You **can't convert** a listing from one type to another, for example trial to paid.
+- ⚠️ **You can't convert a listing from one type to another, for example trial to paid.**
 - **Listings vs direct shares:**
   - Listings work **across regions and clouds**.
   - They can be **public** or **paid**.
