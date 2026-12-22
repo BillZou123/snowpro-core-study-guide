@@ -7,26 +7,28 @@
 ## Table of contents
 
 - [4.1 Evaluate query performance](#41-evaluate-query-performance)
-  - Query performance tuning and Query Profile
-  - Query Insights (spilling, pruning, exploding joins, queuing)
-  - ACCOUNT_USAGE: QUERY_HISTORY and QUERY_ATTRIBUTION_HISTORY
-  - Workload management best practices
+  - [Query Profile and performance tuning](#41-evaluate-query-performance-query-profile-and-performance-tuning)
+  - [Query Insights](#41-evaluate-query-performance-query-insights)
+  - [ACCOUNT_USAGE QUERY_HISTORY](#41-evaluate-query-performance-account_usage-query_history)
+  - [ACCOUNT_USAGE QUERY_ATTRIBUTION_HISTORY](#41-evaluate-query-performance-account_usage-query_attribution_history)
+  - [Workload management best practices](#41-evaluate-query-performance-workload-management-best-practices)
 - [4.2 Optimize query performance](#42-optimize-query-performance)
-  - Query Acceleration Service (QAS)
-  - Search Optimization Service (SOS)
-  - Clustering keys and Automatic Clustering
-  - Materialized views (and how they differ from dynamic tables)
-  - Comparison table
+  - [Query Acceleration Service (QAS)](#42-optimize-query-performance-query-acceleration-service-qas)
+  - [Search Optimization Service (SOS)](#42-optimize-query-performance-search-optimization-service-sos)
+  - [Clustering keys and Automatic Clustering](#42-optimize-query-performance-clustering-keys-and-automatic-clustering)
+  - [Materialized views (MVs)](#42-optimize-query-performance-materialized-views-mvs)
+  - [Comparison table: QAS vs SOS vs clustering vs MVs](#42-comparison-table-qas-vs-sos-vs-clustering-vs-mvs)
 - [4.3 Snowflake caching](#43-snowflake-caching)
-  - Query result cache
-  - Metadata cache
-  - Warehouse (local disk) cache
+  - [Where each cache lives](#where-each-cache-lives)
+  - [Query result cache](#43-snowflake-caching-query-result-cache)
+  - [Metadata cache](#43-snowflake-caching-metadata-cache)
+  - [Warehouse (local disk) cache](#43-snowflake-caching-warehouse-local-disk-cache)
 - [4.4 Data transformation](#44-data-transformation)
-  - Structured data and aggregate functions
-  - Semi-structured data (VARIANT, OBJECT, ARRAY, FLATTEN)
-  - Unstructured data (directory tables, file URLs)
-  - Window functions and QUALIFY
-  - SQL patterns for query optimization
+  - [Structured data and aggregate functions](#44-data-transformation-structured-data-and-aggregate-functions)
+  - [Semi-structured data (VARIANT, OBJECT, ARRAY)](#44-data-transformation-semi-structured-data-variant-object-array)
+  - [Unstructured data (directory tables and file URLs)](#44-data-transformation-unstructured-data-directory-tables-and-file-urls)
+  - [Window functions and QUALIFY](#44-data-transformation-window-functions-and-qualify)
+  - [Applying SQL for query optimization](#44-data-transformation-applying-sql-for-query-optimization)
 - [Quick-review cheat sheet](#quick-review-cheat-sheet)
 
 ---

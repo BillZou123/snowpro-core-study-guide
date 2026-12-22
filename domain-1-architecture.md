@@ -6,17 +6,37 @@
 ## Table of contents
 
 - [1.1 Snowflake architecture](#11-snowflake-architecture)
-  - Cloud Services layer · Compute layer · Database Storage layer · Editions
+  - [Cloud Services layer](#11-architecture--cloud-services-layer)
+  - [Compute layer](#11-architecture--compute-layer)
+  - [Database Storage layer](#11-architecture--database-storage-layer)
+  - [Snowflake editions](#11-architecture--snowflake-editions)
 - [1.2 Interfaces and tools](#12-interfaces-and-tools)
-  - Snowsight · Snowflake CLI · VS Code extension
+  - [Snowsight](#12-interfaces--snowsight)
+  - [Snowflake CLI](#12-interfaces--snowflake-cli)
+  - [IDE integrations (VS Code extension)](#12-interfaces--ide-integrations-vs-code-extension)
 - [1.3 Object hierarchy and types](#13-object-hierarchy-and-types)
-  - Organization/account objects · Database objects · Session variables and parameters
+  - [Organization and account objects](#13-objects--organization-and-account-objects)
+  - [Database objects](#13-objects--database-objects)
+  - [Session and context variables; parameter hierarchy and precedence](#13-objects--session-and-context-variables-parameter-hierarchy-and-precedence)
 - [1.4 Virtual warehouses](#14-virtual-warehouses)
-  - Types · Sizes and credits · Scaling policies · Config by use case · Best practices
+  - [Types (Standard Gen1/Gen2, Snowpark-optimized)](#14-warehouses--types-standard-gen1gen2-snowpark-optimized)
+  - [Sizes and credits/hour](#14-warehouses--sizes-and-creditshour)
+  - [Scaling policies (multi-cluster: Standard vs Economy)](#14-warehouses--scaling-policies-multi-cluster-standard-vs-economy)
+  - [Configuration by use case](#14-warehouses--configuration-by-use-case)
+  - [Best practices (sizing, scaling, auto-suspend/resume, workloads)](#14-warehouses--best-practices-sizing-scaling-auto-suspendresume-workloads)
 - [1.5 Storage concepts](#15-storage-concepts)
-  - Micro-partitions · Clustering · Table types · View types
+  - [Micro-partitions](#15-storage--micro-partitions)
+  - [Data clustering](#15-storage--data-clustering)
+  - [Table types (with Time Travel / Fail-safe)](#15-storage--table-types-with-time-travel--fail-safe)
+  - [View types (standard, materialized, secure)](#15-storage--view-types-standard-materialized-secure)
 - [1.6 AI/ML and app development](#16-aiml-and-app-development)
-  - Notebooks · Streamlit · Snowpark · Cortex AI functions · Cortex Search · Cortex Analyst · Snowflake ML
+  - [Snowflake Notebooks](#16-aiml--snowflake-notebooks)
+  - [Streamlit in Snowflake](#16-aiml--streamlit-in-snowflake)
+  - [Snowpark](#16-aiml--snowpark)
+  - [Snowflake Cortex: AI SQL functions](#16-aiml--snowflake-cortex-ai-sql-functions)
+  - [Cortex Search](#16-aiml--cortex-search)
+  - [Cortex Analyst](#16-aiml--cortex-analyst)
+  - [Snowflake ML](#16-aiml--snowflake-ml)
 - [Quick-review cheat sheet](#quick-review-cheat-sheet)
 
 ---

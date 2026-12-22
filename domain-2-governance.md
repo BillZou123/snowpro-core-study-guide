@@ -5,17 +5,17 @@ Facts checked against docs.snowflake.com in December 2026. Snowflake changes oft
 
 ## Table of contents
 
-- **2.1 Security model and principles**
-  - [Access control models: DAC, RBAC, securable hierarchy](#21-security-model--access-control-models-dac-rbac-and-the-securable-object-hierarchy)
-  - [System-defined roles and hierarchy](#21-security-model--system-defined-roles-and-the-role-hierarchy)
-  - [Functional roles: account, database, custom](#21-security-model--functional-roles-account-roles-database-roles-custom-roles)
+- [2.1 Security model and principles](#21-security-model-and-principles)
+  - [Access control models (DAC, RBAC) and the securable object hierarchy](#21-security-model--access-control-models-dac-rbac-and-the-securable-object-hierarchy)
+  - [System-defined roles and the role hierarchy](#21-security-model--system-defined-roles-and-the-role-hierarchy)
+  - [Functional roles: account roles, database roles, custom roles](#21-security-model--functional-roles-account-roles-database-roles-custom-roles)
   - [Secondary roles](#21-security-model--secondary-roles)
   - [Network policies and network rules](#21-security-model--network-policies-and-network-rules)
-  - [Authentication: MFA, SSO/federated, OAuth, key-pair](#21-security-model--authentication-mfa-federated-authsso-oauth-key-pair)
+  - [Authentication (MFA, federated auth/SSO, OAuth, key-pair)](#21-security-model--authentication-mfa-federated-authsso-oauth-key-pair)
   - [Account identifiers](#21-security-model--account-identifiers)
   - [Logging and tracing (event tables)](#21-security-model--logging-and-tracing-event-tables)
-- **2.2 Data governance features**
-  - [Column-level security (masking, external tokenization)](#22-data-governance--column-level-security-masking-policies-external-tokenization)
+- [2.2 Data governance features](#22-data-governance-features)
+  - [Column-level security (masking policies, external tokenization)](#22-data-governance--column-level-security-masking-policies-external-tokenization)
   - [Row-level security (row access policies)](#22-data-governance--row-level-security-row-access-policies)
   - [Object tagging and tag-based masking](#22-data-governance--object-tagging-and-tag-based-masking)
   - [Privacy policies (aggregation, projection, differential privacy)](#22-data-governance--privacy-policies-aggregation-projection-differential-privacy)
@@ -25,11 +25,11 @@ Facts checked against docs.snowflake.com in December 2026. Snowflake changes oft
   - [Notifications (notification integrations)](#22-data-governance--notifications-notification-integrations)
   - [Replication and failover (governance angle)](#22-data-governance--replication-and-failover-governance-angle)
   - [Data lineage and access history](#22-data-governance--data-lineage-and-access-history)
-  - [Edition summary table](#22-data-governance--edition-requirements-summary)
-- **2.3 Monitoring and cost management**
+  - [Edition requirements summary](#22-data-governance--edition-requirements-summary)
+- [2.3 Monitoring and cost management](#23-monitoring-and-cost-management)
   - [Resource monitors](#23-monitoring--resource-monitors)
-  - [Cost and warehouse monitoring (budgets, views)](#23-monitoring--cost-and-warehouse-monitoring)
-  - [Calculating warehouse credit usage](#23-monitoring--calculating-virtual-warehouse-credit-usage)
+  - [Cost and warehouse monitoring](#23-monitoring--cost-and-warehouse-monitoring)
+  - [Calculating virtual warehouse credit usage](#23-monitoring--calculating-virtual-warehouse-credit-usage)
   - [ACCOUNT_USAGE vs INFORMATION_SCHEMA](#23-monitoring--account_usage-vs-information_schema)
 - [Quick-review cheat sheet](#quick-review-cheat-sheet)
 
