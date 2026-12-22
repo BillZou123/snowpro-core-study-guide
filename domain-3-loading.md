@@ -53,7 +53,7 @@
 - **Parquet:** `BINARY_AS_TEXT = TRUE` by default (Snowflake recommends FALSE); `USE_LOGICAL_TYPE`; `USE_VECTORIZED_SCANNER = FALSE` by default.
 - **XML (load only):** `STRIP_OUTER_ELEMENT`, `PRESERVE_SPACE`, `DISABLE_AUTO_CONVERT` (all default FALSE).
 - **Compression:** CSV/JSON/XML support AUTO, GZIP, BZ2, BROTLI, ZSTD, DEFLATE, RAW_DEFLATE, NONE. Parquet supports AUTO, LZO, SNAPPY, NONE.
-- Semi-structured data lands in a **VARIANT** column; VARIANT max size is **128 MB** per value (also ARRAY/OBJECT and VARCHAR; VARCHAR default length 16 MB).
+- Semi-structured data lands in a **VARIANT** column; VARIANT max size is **128 MB** per value (also ARRAY/OBJECT and VARCHAR). VARCHAR with no declared length defaults to **16,777,216 characters**; the 128 MB limit is in bytes.
 
 **Exam traps**
 - XML, Avro, and ORC are **load-only**. Unload supports only CSV, JSON, Parquet.
@@ -157,12 +157,15 @@ LIST @my_s3_stage;
   | `ENFORCE_LENGTH` / `TRUNCATECOLUMNS` | TRUE / FALSE | Opposites; use one |
   | `RETURN_FAILED_ONLY` | FALSE | Output lists only failed files |
   | `VALIDATION_MODE` | none | Dry run; see Error handling |
+  | `FILE_PROCESSOR` | none | Loads **unstructured** files (e.g., PDFs) with a scanner (Document AI). Source must be a stage created with type **CUSTOM**. Preview. |
+  | `LOAD_MODE` | `FULL_INGEST` | Only for loading **Parquet into Snowflake-managed Iceberg tables**: `FULL_INGEST` or `ADD_FILES_COPY` |
 
 - Format options precedence (most specific wins): COPY statement > stage > table *(verify — precedence not stated on the pages checked)*.
 
 **Exam traps**
 - `MATCH_BY_COLUMN_NAME` **can't** be combined with a `SELECT` transformation or with `VALIDATION_MODE`.
 - `FORCE = TRUE` reloads everything; `LOAD_UNCERTAIN_FILES = TRUE` only loads files of unknown status.
+- Loading **unstructured** data with COPY → `FILE_PROCESSOR`, not `LOAD_MODE`. `LOAD_MODE` is a Parquet-to-Iceberg option.
 
 **SQL example**
 ```sql
@@ -173,7 +176,7 @@ PATTERN = '.*2026-12.*[.]csv[.]gz'
 ON_ERROR = 'SKIP_FILE';
 ```
 
-**Docs**: [COPY INTO table](https://docs.snowflake.com/en/sql-reference/sql/copy-into-table)
+**Docs**: [COPY INTO table](https://docs.snowflake.com/en/sql-reference/sql/copy-into-table) · [Loading unstructured data with Document AI](https://docs.snowflake.com/en/user-guide/data-load-unstructured-data)
 
 ---
 
