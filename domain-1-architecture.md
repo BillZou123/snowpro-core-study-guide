@@ -410,6 +410,10 @@ SELECT order_seq.NEXTVAL;
 - **UDTF limits:** up to 500 input arguments and 500 output columns. Python UDTF handlers are classes with `process` (required) and `end_partition` (optional).
 - **Overloading:** several UDFs can share a name in one schema if their argument counts or types differ.
 - A UDF definition is limited to **1 MB**.
+- **What a SQL UDF body can reference:** tables, views and other functions.
+  - Referenced objects are accessed with the **function owner's** privileges. The caller only needs USAGE on the function.
+  - An unqualified table name resolves in the **schema that contains the function**.
+  - **No dynamic SQL** for object names (e.g., `IDENTIFIER(:table_name)`). Use a stored procedure instead.
 
 **UDF vs stored procedure:**
 
@@ -454,6 +458,8 @@ $$;
 - https://docs.snowflake.com/en/developer-guide/udf/python/udf-python-batch
 - https://docs.snowflake.com/en/developer-guide/udf/python/udf-python-aggregate-functions
 - https://docs.snowflake.com/en/developer-guide/stored-procedures-vs-udfs
+- https://docs.snowflake.com/en/developer-guide/udf/sql/udf-sql-introduction
+- https://docs.snowflake.com/en/developer-guide/udf/sql/udf-sql-limitations
 
 ### 1.3 Objects — Session and context variables; parameter hierarchy and precedence
 
