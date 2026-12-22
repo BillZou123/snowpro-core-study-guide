@@ -197,6 +197,48 @@ Which table type meets these requirements?
 
 **Docs:** [Apache Iceberg tables](https://docs.snowflake.com/en/user-guide/tables-iceberg) · [External tables](https://docs.snowflake.com/en/user-guide/tables-external-intro)
 
+### Q: Which object can a UDF reference?
+
+**Question:** Which object can be referenced from a User-Defined Function (UDF)?
+
+- A. View
+- B. Stream
+- C. External table
+- D. Materialized view
+
+**Answer: A**
+
+**Why:** the Snowflake docs explicitly say a SQL UDF body can query **tables, views and other functions**. That makes View the only option the docs directly support.
+
+```sql
+CREATE FUNCTION active_user_count()
+RETURNS NUMBER
+AS
+$$
+    SELECT COUNT(*) FROM active_users_v   -- a view
+$$;
+```
+
+**Wrong options:** the answer key marks these wrong, but I couldn't find a Snowflake docs page that says a UDF *can't* reference a stream, external table or materialized view. Treat them as "not documented as supported", and on the exam pick the option the docs name.
+
+- **B. Stream:** streams are normally read by DML (e.g., `INSERT ... SELECT FROM stream`) to advance their offset, and UDFs can't run DML.
+- **C. External table** and **D. Materialized view:** special table types. The docs only name tables, views and functions.
+
+**Remember:**
+
+- **What a SQL UDF body can reference:** tables, views and other functions.
+- **Owner's privileges:** referenced objects are accessed with the **function owner's** privileges. The caller only needs USAGE on the function, not access to the underlying tables or views.
+- **Unqualified names:** an unqualified table name resolves in the **schema that contains the function**.
+- **No dynamic SQL:** a SQL UDF can't build object names at run time, e.g. `IDENTIFIER(:table_name)`. Use a stored procedure for that.
+- **No DDL/DML:** UDFs can only run queries.
+
+**Related notes:**
+
+- [domain-1-architecture.md: User-defined functions](domain-1-architecture.md#13-objects--user-defined-functions-udfs-udtfs-udafs): UDF kinds, secure UDFs, and UDF vs stored procedure.
+- [domain-3-loading.md: Streams](domain-3-loading.md#32-automated-data-ingestion--streams): how stream offsets advance.
+
+**Docs:** [Introduction to SQL UDFs](https://docs.snowflake.com/en/developer-guide/udf/sql/udf-sql-introduction) · [SQL UDF limitations](https://docs.snowflake.com/en/developer-guide/udf/sql/udf-sql-limitations)
+
 ---
 
 ## Domain 2: Account Management and Data Governance
