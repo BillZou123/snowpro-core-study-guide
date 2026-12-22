@@ -17,6 +17,7 @@
 - [1.3 Object hierarchy and types](#13-object-hierarchy-and-types)
   - [Organization and account objects](#13-objects--organization-and-account-objects)
   - [Database objects](#13-objects--database-objects)
+  - [User-defined functions (UDFs, UDTFs, UDAFs)](#13-objects--user-defined-functions-udfs-udtfs-udafs)
   - [Session and context variables; parameter hierarchy and precedence](#13-objects--session-and-context-variables-parameter-hierarchy-and-precedence)
 - [1.4 Virtual warehouses](#14-virtual-warehouses)
   - [Types (Standard Gen1/Gen2, Snowpark-optimized)](#14-warehouses--types-standard-gen1gen2-snowpark-optimized)
@@ -224,6 +225,17 @@ Snowflake is a **hybrid of shared-disk and shared-nothing**: one central storage
   - Project definition files, templates, and CI/CD
 - Config: `~/.snowflake/config.toml`, with `[connections.<name>]` blocks. Set the default with `snow connection set-default <name>` or `default_connection_name`.
 - Useful commands: `snow connection add`, `snow connection test -c <name>`.
+- **SQL variable templating** in `snow sql` (pass values with `-D "name=value"`):
+
+  | `--enable-templating` value | Syntax | Default |
+  |---|---|---|
+  | **STANDARD** | `<% name %>` (recommended) | **On** |
+  | **LEGACY** | `&name` or `&{ name }` (SnowSQL style) | **On** |
+  | JINJA | `{{ name }}` | Off |
+  | ALL / NONE | All syntaxes / no templating | Off |
+
+  - Repeating the flag (e.g., `--enable-templating JINJA --enable-templating STANDARD`) replaces the default list, so LEGACY turns off.
+  - Variables from `snowflake.yml` are `<% ctx.env.<name> %>`, overridden with `--env key=value`.
 - Precedence, highest to lowest:
   1. CLI flags
   2. Connection-specific env vars (`SNOWFLAKE_CONNECTIONS_<NAME>_PASSWORD`)
@@ -371,6 +383,77 @@ SELECT order_seq.NEXTVAL;
 - https://docs.snowflake.com/en/user-guide/data-sharing-intro
 - https://docs.snowflake.com/en/developer-guide/snowflake-ml/model-registry/overview
 - https://docs.snowflake.com/en/developer-guide/native-apps/native-apps-about
+
+### 1.3 Objects — User-defined functions (UDFs, UDTFs, UDAFs)
+
+**Core idea:** A UDF is your own function that you call **inside a SQL expression**, like a built-in function. It always returns a value and can only run queries, never DDL or DML. Snowflake has three kinds, depending on what comes back: one value per row (scalar UDF), a table (UDTF), or one value per group (UDAF).
+
+**Key facts:**
+
+| Kind | Returns | Called like | Languages |
+|---|---|---|---|
+| **Scalar UDF** | One value per input row | `SELECT my_udf(col) FROM t;` | SQL, JavaScript, Python, Java, Scala |
+| **UDTF** (table function) | A table (0+ rows) per input row | `SELECT * FROM t, TABLE(my_udtf(col));` | SQL, JavaScript, Python, Java (no Scala) |
+| **UDAF** (aggregate) | One value per group | `SELECT my_udaf(col) FROM t GROUP BY k;` | **Python only** |
+
+- **Handler code:**
+  - SQL and JavaScript: **inline only** (`AS $$ ... $$`).
+  - Python, Java, Scala: inline **or** staged (`IMPORTS = ('@stage/file')` + `HANDLER`).
+  - Python packages come from the **Snowflake Anaconda channel** (`PACKAGES = ('pandas')`). Python needs `RUNTIME_VERSION`.
+- **Secure UDF** (`CREATE SECURE FUNCTION`):
+  - Hides the body, imports, handler and packages from anyone who isn't granted the owning role (in `SHOW FUNCTIONS`, `DESCRIBE`, `GET_DDL`, Query Profile).
+  - The optimizer **skips some optimizations** for secure UDFs, so they can be slower. Use them for privacy, not by default.
+  - Check with `SHOW FUNCTIONS`: column `IS_SECURE` = `Y`/`N`.
+  - Used to share logic through Secure Data Sharing. Only **SQL and JavaScript** UDFs can be shared.
+- **Vectorized Python UDFs:** receive input rows in **batches as pandas DataFrames** and return a pandas Series or array. Faster when your code works on whole batches. Mark with `@vectorized(input=pandas.DataFrame)`; `max_batch_size` caps the batch size.
+- **UDAF limits:** can't be used as a window function (no `OVER`), and the aggregate state is capped at 64 MB.
+- **UDTF limits:** up to 500 input arguments and 500 output columns. Python UDTF handlers are classes with `process` (required) and `end_partition` (optional).
+- **Overloading:** several UDFs can share a name in one schema if their argument counts or types differ.
+- A UDF definition is limited to **1 MB**.
+
+**UDF vs stored procedure:**
+
+| | UDF | Stored procedure |
+|---|---|---|
+| Called with | A SQL expression (`SELECT f(x)`) | `CALL p(x)` |
+| Return value | **Always** returns a value | Optional (returns NULL if none) |
+| DDL/DML | **No**, queries only | **Yes** |
+| Per statement | Many UDFs | One procedure |
+
+**Exam traps:**
+- "Return a value inside a SELECT" → UDF. "Run DDL/DML or admin steps" → stored procedure.
+- "Returns multiple rows" → UDTF, called with `TABLE(...)` in the FROM clause.
+- "Custom aggregate" → UDAF, and it must be **Python**.
+- Secure UDFs protect the **definition**; they are slower because of skipped optimizations.
+- **External functions** call a remote service through an API integration ([Domain 3](domain-3-loading.md#33-connectors-and-integrations--api-integration-and-external-access)). They are a different way to extend Snowflake from a UDF with handler code.
+
+**SQL example:**
+```sql
+-- Scalar SQL UDF
+CREATE FUNCTION area_of_circle(radius FLOAT)
+RETURNS FLOAT
+AS
+$$
+    PI() * radius * radius
+$$;
+
+SELECT area_of_circle(2.0);
+
+-- Secure UDF: definition hidden from non-owners
+CREATE SECURE FUNCTION mask_email(email VARCHAR)
+RETURNS VARCHAR
+AS
+$$
+    REGEXP_REPLACE(email, '^[^@]+', '*****')
+$$;
+```
+
+**Docs:**
+- https://docs.snowflake.com/en/developer-guide/udf/udf-overview
+- https://docs.snowflake.com/en/developer-guide/secure-udf-procedure
+- https://docs.snowflake.com/en/developer-guide/udf/python/udf-python-batch
+- https://docs.snowflake.com/en/developer-guide/udf/python/udf-python-aggregate-functions
+- https://docs.snowflake.com/en/developer-guide/stored-procedures-vs-udfs
 
 ### 1.3 Objects — Session and context variables; parameter hierarchy and precedence
 
@@ -1071,7 +1154,7 @@ LIMIT 100;
     - Table > Schema > Database > Account for object parameters.
     - Exception: a user-level `NETWORK_POLICY` overrides the account-level one.
 16. **Stages:** user `@~`, table `@%t` (can't alter/drop; no file format), named `@s`, external. Snowpipe metadata **14 days** vs COPY **64 days**.
-17. **UDF vs procedure:** UDF goes in a SELECT expression and always returns a value. A procedure is `CALL`ed and can run DDL/DML. Sequences are unique but can have **gaps**.
+17. **UDF vs procedure:** UDF goes in a SELECT expression and always returns a value. A procedure is `CALL`ed and can run DDL/DML. UDTF returns a table (`TABLE(...)` in FROM). UDAF is Python-only. Secure UDFs hide the definition but skip some optimizations. Sequences are unique but can have **gaps**.
 18. **Tools:**
     - Snowflake CLI (`snow`, `config.toml`) replaces legacy SnowSQL.
     - The VS Code extension runs SQL and debugs Snowpark.
