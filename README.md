@@ -9,6 +9,7 @@ A guide to prepare for the Snowflake SnowPro Core certification exam (COF-C03), 
 | Domain 3.0: Data Loading, Unloading, and Connectivity | 18% | [domain-3-loading.md](domain-3-loading.md) |
 | Domain 4.0: Performance Optimization, Querying, and Transformation | 21% | [domain-4-performance.md](domain-4-performance.md) |
 | Domain 5.0: Data Collaboration | 10% | [domain-5-collaboration.md](domain-5-collaboration.md) |
+| Practice exam notes (all domains) | | [practice.md](practice.md) |
 
 ## Sources
 

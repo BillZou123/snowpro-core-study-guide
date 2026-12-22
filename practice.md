@@ -48,7 +48,7 @@ snow sql -q "SELECT * FROM <% database %>.logs" -D "database=dev"
 
 **Related notes:**
 
-- [domain-1-architecture.md: Snowflake CLI](domain-1-architecture.md#12-interfaces--snowflake-cli): what Snowflake CLI is and what it replaces (SnowSQL). Templating isn't covered there yet.
+- [domain-1-architecture.md: Snowflake CLI](domain-1-architecture.md#12-interfaces--snowflake-cli): what Snowflake CLI is, what it replaces (SnowSQL), and the templating syntaxes table.
 
 **Docs:** [Executing SQL with Snowflake CLI: using variables for SQL templates](https://docs.snowflake.com/en/developer-guide/snowflake-cli/sql/execute-sql) · [`snow sql` command reference](https://docs.snowflake.com/en/developer-guide/snowflake-cli/command-reference/sql-commands/sql)
 
@@ -360,7 +360,7 @@ FILE_PROCESSOR = (
 
 **Related notes:**
 
-- [domain-3-loading.md: COPY INTO table](domain-3-loading.md#31-data-loading-and-unloading--copy-into-table): the copy options table with `FORCE` and `LOAD_UNCERTAIN_FILES`. `FILE_PROCESSOR` and `LOAD_MODE` aren't covered there yet.
+- [domain-3-loading.md: COPY INTO table](domain-3-loading.md#31-data-loading-and-unloading--copy-into-table): the copy options table, including `FORCE`, `LOAD_UNCERTAIN_FILES`, `FILE_PROCESSOR` and `LOAD_MODE`.
 - [domain-3-loading.md: Load metadata and file sizing](domain-3-loading.md#31-data-loading-and-unloading--load-metadata-and-file-sizing): the 64-day load metadata and when a file's status becomes uncertain.
 - [domain-4-performance.md: Unstructured data (directory tables and file URLs)](domain-4-performance.md#44-data-transformation-unstructured-data-directory-tables-and-file-urls): the other ways to work with unstructured files.
 
@@ -403,7 +403,7 @@ Values JSON has no native type for, like dates and timestamps, are stored as str
 
 **Related notes:**
 
-- [domain-4-performance.md: Semi-structured data (VARIANT, OBJECT, ARRAY)](domain-4-performance.md#44-data-transformation-semi-structured-data-variant-object-array): VARIANT basics, casting, and how a JSON null differs from SQL NULL (no section on this flattening guidance yet).
+- [domain-4-performance.md: Semi-structured data (VARIANT, OBJECT, ARRAY)](domain-4-performance.md#44-data-transformation-semi-structured-data-variant-object-array): VARIANT basics, casting, how a JSON null differs from SQL NULL, and when to flatten into relational columns.
 - [domain-3-loading.md: File formats](domain-3-loading.md#31-data-loading-and-unloading--file-formats): the `STRIP_NULL_VALUES` JSON option and the 128 MB VARIANT size limit.
 
 **Docs:** [Considerations for semi-structured data stored in VARIANT](https://docs.snowflake.com/en/user-guide/semistructured-considerations)
@@ -459,7 +459,7 @@ DESC TABLE demo;
 
 **Related notes:**
 
-- [domain-4-performance.md: Structured data and aggregate functions](domain-4-performance.md#44-data-transformation-structured-data-and-aggregate-functions): working with structured data. Data type synonyms aren't covered there yet.
+- [domain-4-performance.md: Structured data and aggregate functions](domain-4-performance.md#44-data-transformation-structured-data-and-aggregate-functions): the data type synonyms table (CHAR/STRING/TEXT → VARCHAR, INT → NUMBER(38,0), and so on).
 - [domain-3-loading.md: File formats](domain-3-loading.md#31-data-loading-and-unloading--file-formats): VARIANT and VARCHAR size limits.
 
 **Docs:** [String and binary data types](https://docs.snowflake.com/en/sql-reference/data-types-text) · [Numeric data types](https://docs.snowflake.com/en/sql-reference/data-types-numeric) · [Date and time data types](https://docs.snowflake.com/en/sql-reference/data-types-datetime)
